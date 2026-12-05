@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edf7fa"><title>Beach Club · Caderno de inglês</title><link rel="stylesheet" href="holiday.css?v=26nov1"></head><body>
-<header><div class="bar"><a class="brand" href="#home"><span class="sunmark" aria-hidden="true">☀</span> Beach Club</a><span class="subject">Caderno de inglês</span></div></header>
-<main id="app"></main><p id="notice" role="status"></p><audio id="voice" preload="none"></audio>
-<script src="holiday-data.js?v=26nov1"></script><script src="holiday.js?v=26nov1"></script></body></html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e1f3f1"><title>Cubo mágico da Júlia · Beach Club</title><link rel="stylesheet" href="holiday.css"><link rel="stylesheet" href="cubo.css"></head><body>
+<header><div class="bar"><a class="brand" href="./"><span class="sunmark">☀</span> Beach Club</a><span class="subject">Férias da Júlia</span></div></header>
+<main><div class="cab"><div><p class="eyebrow">Oficina de férias</p><h1>Clube do cubo mágico</h1><p>Júlia, pegue seu cubo e venha brincar com as cores!</p></div><button id="print">Imprimir missões</button></div>
+<div class="placar"><b id="stars"></b><progress id="progress" max="7" aria-label="Missões conquistadas"></progress></div>
+<div class="oficina"><section class="palco"><p id="numero" class="eyebrow"></p><h2 id="titulo"></h2><div id="cubo" role="img"></div><div class="vistas" aria-label="Olhar o cubo"><button data-view="normal">Frente</button><button data-view="base">Por baixo</button><button data-view="verso">Atrás</button></div></section>
+<section class="painel"><p class="eyebrow" id="contador"></p><h2 id="ordem" aria-live="polite"></h2><p id="dica"></p><button id="play" class="principal"></button><div class="ajustes"><button id="repetir">↺ Repetir giro</button><label>Velocidade <select id="speed"><option value="1.8">Devagar</option><option value="1">Normal</option><option value=".55">Rápida</option></select></label></div><p id="aviso" role="status"></p></section></div>
+<div class="guias"><section><div id="segurar"></div><div><h3>Como segurar</h3><p>Amarelo no teto, verde de frente e vermelho à direita. Apoie o cubo nas mãos e mova só a camada da seta.</p></div></section><section><div id="alvo"></div><div><h3>Olhe como vai ficar</h3><p id="meta"></p></div></section></div>
+<details><summary>Vou usar meu cubo de verdade</summary><p>As missões continuam umas nas outras. Para começar igual ao jogo, pegue um cubo montado, segure como no desenho e siga o preparo abaixo. Peça ajuda a alguém para preparar. A cada giro, imagine o relógio olhando de frente para a parede que vai mexer.</p><ol id="preparo"></ol></details>
+<h2 class="trilha">Trilha das cores</h2><div id="mapa"></div><div id="folhas"></div></main>
+<script src="cubo-modelo.js"></script><script src="cubo-desenho.js"></script><script src="cubo.js"></script></body></html>

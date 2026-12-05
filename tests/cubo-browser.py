@@ -1,0 +1,39 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as driver:
+    browser = driver.chromium.launch(channel="msedge")
+    page = browser.new_page()
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
+    for width in (360, 768, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#speed").select_option(".55")
+    page.locator("#play").click()
+    page.wait_for_timeout(150)
+    page.locator("#play").click()
+    assert "Continuar" in page.locator("#play").text_content()
+    page.locator("#play").click()
+    page.wait_for_timeout(1050)
+    page.reload()
+    assert "2 de 2" in page.locator("#contador").text_content()
+    page.locator("#repetir").click()
+    page.wait_for_timeout(1050)
+    assert "2 de 2" in page.locator("#contador").text_content()
+    page.get_by_text("Quero tentar sozinha").click()
+    page.locator('[data-giro="U"]').click()
+    assert "parede" in page.locator("#aviso").text_content()
+    page.locator('[data-giro="F"]').click()
+    page.wait_for_timeout(1050)
+    assert "1 de 7" in page.locator("#stars").text_content()
+    page.locator("#play").click()
+    assert "Missão 2" in page.locator("#numero").text_content()
+    page.emulate_media(media="print")
+    assert page.locator("#folhas section:visible").count() == 7
+    assert not errors, errors
+    browser.close()
+    print("Interface, progresso, controles, pratica e modo de impressao validados.")
+
+
