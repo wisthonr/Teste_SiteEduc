@@ -14,6 +14,10 @@
 .quadrados button{aspect-ratio:1;padding:0}
 .quadrados button[data-duvida]{outline:3px dashed #47236c;outline-offset:-6px}
 .quadrados button:disabled{opacity:1;cursor:default}
+.mapa-face{display:grid;grid-template:"vazio topo vazio2" auto "esquerda centro direita" auto "vazio3 baixo vazio4" auto / 25px minmax(0,215px) 25px;gap:4px;align-items:center;max-width:265px}
+.mapa-face .quadrados{grid-area:centro;margin:0}
+.vizinho{display:grid;place-items:center;min-height:20px;border:1px solid #657681;border-radius:5px;background:var(--cor);color:#132f44;font-size:.72rem;font-weight:850}
+.vizinho.topo{grid-area:topo}.vizinho.esquerda{grid-area:esquerda}.vizinho.direita{grid-area:direita}.vizinho.baixo{grid-area:baixo}
 .paleta button{min-width:44px;padding:4px;border-color:#60717f}
 .paleta button[aria-pressed=true]{background:var(--cor);outline:2px solid #192d41;outline-offset:2px}
 #aviso-foto{border-radius:9px;font-weight:750}

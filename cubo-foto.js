@@ -17,6 +17,8 @@ let salvo={};
 try { salvo=JSON.parse(localStorage.getItem(chave))||{}; } catch {}
 let grades=salvo.grades||{}, amostras=salvo.amostras||{}, face=faces.includes(salvo.face)?salvo.face:"F";
 let escolha="U", duvidas=salvo.duvidas||{}, roteiro=salvo.roteiro||null, passo=salvo.passo||0;
+// Nas versões antigas não havia registro separado das alterações manuais.
+let travadas=salvo.travadas||Object.fromEntries(Object.entries(grades).map(([id,g])=>[id,g.map((c,i)=>i!==4&&Boolean(c))]));
 let sugestao=null;
 let trocado=Boolean(salvo.trocado);
 const corReal=id=>trocado&&id==="R"?"L":trocado&&id==="L"?"R":id;
@@ -25,7 +27,7 @@ const tinta=id=>Cubo.cores[corReal(id)];
 el("direita-cor").value=trocado?"L":"R";
 const grade=id=>grades[id]??=Array.from({length:9},(_,i)=>i===4?id:"");
 function salvar(){
-  try { localStorage.setItem(chave,JSON.stringify({grades,amostras,duvidas,face,trocado,roteiro,passo})); } catch {}
+  try { localStorage.setItem(chave,JSON.stringify({grades,amostras,duvidas,travadas,face,trocado,roteiro,passo})); } catch {}
 }
 function aviso(t){el("aviso-foto").textContent=t;}
 function limparSugestao(){sugestao=null;el("sugestao").hidden=true;}
@@ -40,11 +42,18 @@ function mostrarGrade(){
 }
 function mostrarFace(){
   mostrarFaces();
-  el("face-numero").textContent="Foto "+(faces.indexOf(face)+1)+" de 6";
+  el("face-numero").textContent="Face "+(faces.indexOf(face)+1)+" de 6";
   el("face-nome").textContent="Centro "+nome(face);
-  el("face-dica").textContent=face==="U"?"Olhe de frente para o centro amarelo. Incline o cubo até o lado com centro azul ficar para cima na foto.":
-    face==="D"?"Olhe de frente para o centro branco. Incline o cubo até o lado com centro verde ficar para cima na foto.":
-    "Olhe de frente para o centro "+nome(face)+", com o lado do centro amarelo para cima. Use os centros para se orientar.";
+  const vizinhos={F:"ULRD",R:"UFBD",B:"URLD",L:"UBFD",U:"BLRF",D:"FLRB"};
+  el("face-dica").textContent="Olhe de frente para o centro "+nome(face)+". Deixe o lado do centro "+nome(vizinhos[face][0])+" no alto. As faixas ao redor do desenho mostram onde ficam os centros vizinhos.";
+  ["topo","esquerda","direita","baixo"].forEach((lado,i)=>{
+    const cor=vizinhos[face][i], n=nome(cor);
+    const barra=el("vizinho-"+lado);
+    barra.style.setProperty("--cor",tinta(cor));
+    barra.textContent=i===0||i===3?"Centro "+n:n.slice(0,2).toUpperCase();
+    barra.setAttribute("aria-label","Centro "+n+" "+lado);
+    barra.title="Centro "+n;
+  });
   mostrarGrade();
 }
 function abrirFace(id){face=id; leitura++; imagem=null; el("recorte").hidden=true; mostrarFace(); salvar();}
@@ -54,7 +63,7 @@ el("direita-cor").onchange=()=>{
   const trocar=id=>id==="R"?"L":id==="L"?"R":id;
   const remapear=(obj,fn=x=>x)=>Object.fromEntries(Object.entries(obj).map(([id,val])=>[trocar(id),fn(val)]));
   grades=remapear(grades,g=>g.map(trocar));
-  amostras=remapear(amostras);duvidas=remapear(duvidas);escolha=trocar(escolha);
+  amostras=remapear(amostras);duvidas=remapear(duvidas);travadas=remapear(travadas);escolha=trocar(escolha);
   trocado=el("direita-cor").value==="L";
   limparSugestao();abrirFace(trocar(face));aviso("Lados atualizados. Confira os desenhos com seu cubo.");
 };
@@ -67,6 +76,7 @@ el("quadrados").onclick=e=>{
   if(!b||b.disabled)return;
   const i=Number(b.dataset.casa);
   grade(face)[i]=escolha;
+  (travadas[face]??=Array(9).fill(false))[i]=true;
   duvidas[face]=duvidas[face]?.filter(j=>j!==i)||[];
   limparSugestao();aviso("");mostrarGrade();mostrarFaces();salvar();
   el("quadrados").querySelector('[data-casa="'+i+'"]').focus();
@@ -94,7 +104,7 @@ for(const id of ["camera","arquivo"])el(id).onchange=async e=>{
     img.src=url;await img.decode();
     if(pedido!==leitura||face!==destino)return;
     imagem=img;deslocX=0;deslocY=0;rotacao=0;el("zoom").value=1;
-    el("recorte").hidden=false;pintarFoto();aviso("");
+    el("recorte").hidden=false;registrarFoto();
   }catch{aviso("Não consegui abrir esta imagem. Tente tirar outra foto ou usar um arquivo JPG ou PNG.");}
   finally{URL.revokeObjectURL(url);}
 };
@@ -107,18 +117,18 @@ tela.onpointermove=e=>{
   deslocX=arraste[2]+(e.clientX-arraste[0])*escala;deslocY=arraste[3]+(e.clientY-arraste[1])*escala;pintarFoto();
 };
 tela.onlostpointercapture=()=>{arraste=null;};
-el("usar").onclick=()=>{
+function registrarFoto(){
   limparSugestao();
   pintarFoto(false);
   amostras[face]=pontos.map(([x,y])=>{
     const dados=ctx.getImageData(x-6,y-6,13,13).data;
     return [0,1,2].map(i=>Array.from({length:169},(_,j)=>dados[j*4+i]).sort((a,b)=>a-b)[84]);
   });
-  const proxima=faces.find(id=>!amostras[id]);
-  abrirFace(proxima||face);
-  if(!proxima)lerFotos();
-  else aviso("Foto guardada! Agora mostre o centro "+nome(proxima)+".");
-};
+  lerFotos();
+  pintarFoto();
+  aviso("A foto preencheu a face "+nome(face)+". Compare os quadradinhos com seu cubo. As cores que você pintou à mão ficam guardadas.");
+}
+el("usar").onclick=registrarFoto;
 function lab(rgb){
   const [r,g,b]=rgb.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
   const xyz=[(.4124*r+.3576*g+.1805*b)/.95047,.2126*r+.7152*g+.0722*b,(.0193*r+.1192*g+.9505*b)/1.08883];
@@ -126,13 +136,15 @@ function lab(rgb){
   return [116*y-16,500*(x-y),200*(y-z)];
 }
 function lerFotos(){
-  if(!faces.every(id=>amostras[id])){aviso("Mostre as seis faces antes de ler as cores.");return;}
-  limparSugestao();
-  const centros=faces.map(id=>[id,lab(amostras[id][4])]);
-  for(const id of faces){
+  const padrao={U:[255,208,38],F:[35,151,86],R:[218,44,55],B:[39,114,202],L:[255,123,34],D:[244,243,234]};
+  const centros=faces.map(id=>[id,lab(amostras[id]?.[4]||padrao[corReal(id)])]);
+  const completas=faces.every(id=>amostras[id]);
+  for(const id of completas?faces:[face]){
     duvidas[id]=[];
+    const anterior=grade(id);
     grades[id]=amostras[id].map((rgb,i)=>{
       if(i===4)return id;
+      if(travadas[id]?.[i])return anterior[i];
       const p=lab(rgb);
       const d=centros.map(([cor,ref])=>[cor,Math.hypot(...ref.map((x,k)=>(x-p[k])*(k===0?.65:1)))]).sort((a,b)=>a[1]-b[1]);
       if(d[0][1]>25||d[1][1]-d[0][1]<9)duvidas[id].push(i);
@@ -140,11 +152,10 @@ function lerFotos(){
     });
   }
   mostrarFace();salvar();
-  aviso("Compare os quadradinhos com seu cubo, face por face. Depois toque em Verificar meu cubo.");
 }
-el("ler").onclick=lerFotos;
 function girarDados(id){
   if(amostras[id])amostras[id]=f.girarGrade(amostras[id]);
+  if(travadas[id])travadas[id]=f.girarGrade(travadas[id]);
   if(duvidas[id])duvidas[id]=f.girarGrade(Array.from({length:9},(_,i)=>duvidas[id].includes(i)))
     .flatMap((marcado,i)=>marcado?[i]:[]);
 }
@@ -167,7 +178,10 @@ el("aceitar-sugestao").onclick=()=>{
   const {faces:revisadas,giros,f:ajustada,i}=sugestao;
   grades=revisadas;
   if(giros)for(const [id,n] of Object.entries(giros))for(let k=0;k<n;k++)girarDados(id);
-  if(ajustada)duvidas[ajustada]=duvidas[ajustada]?.filter(j=>j!==i)||[];
+  if(ajustada){
+    duvidas[ajustada]=duvidas[ajustada]?.filter(j=>j!==i)||[];
+    (travadas[ajustada]??=Array(9).fill(false))[i]=true;
+  }
   limparSugestao();mostrarFace();salvar();
   aviso("Tudo certo! Agora você pode descobrir os próximos giros.");
 };
@@ -190,7 +204,7 @@ function conferir(){
     const total=f.contagens(grades);
     const contagem=faces.filter(id=>total[id]!==9).map(id=>nome(id)+" "+total[id]+"/9");
     if(contagem.length){
-      aviso("Confira estas cores nas fotos. Cada cor aparece 9 vezes: "+contagem.join(", ")+".");
+      aviso("Confira estas cores na grade. Cada cor aparece 9 vezes: "+contagem.join(", ")+".");
       return null;
     }
     const rotacoes=f.rotaPossivel(grades);
@@ -200,8 +214,8 @@ function conferir(){
       mostrarSugestao(ajuste,"Girar só o desenho destas faces dá uma combinação possível. Compare com o cubo na posição indicada para cada foto.",ids);
     }else{
       aviso(rotacoes.length>1?
-        "As fotos encaixam em mais de uma posição. Confira qual centro vizinho fica no alto de cada desenho e use “Girar só o desenho” se precisar.":
-        "As seis faces ainda não encaixam do jeito que foram lidas. Confira o lado do centro amarelo nas quatro fotos laterais e compare as cores dos cantinhos.");
+        "Os desenhos encaixam em mais de uma posição. Use as faixas dos centros vizinhos para ver qual lado fica no alto.":
+        "Os quadradinhos preenchidos ainda não formam uma posição possível. Compare as peças com seu cubo usando as faixas dos centros vizinhos para orientar cada face.");
     }
     return null;
   }
@@ -256,10 +270,11 @@ el("feito").onclick=()=>{passo++;mostrarGiro();salvar();};
 el("anterior").onclick=()=>{passo--;mostrarGiro();salvar();};
 el("refazer").onclick=()=>{
   cancelAnimationFrame(quadro);
-  roteiro=null;passo=0;grades={};amostras={};duvidas={};
+  roteiro=null;passo=0;grades={};amostras={};duvidas={};travadas={};
   limparSugestao();
   el("guia-foto").hidden=true;el("entrada").hidden=false;aviso("");
   abrirFace("F");el("titulo-fotos").focus();
 };
+el("outro-cubo").onclick=el("refazer").onclick;
 mostrarFace();
 if(roteiro)abrirGuia();

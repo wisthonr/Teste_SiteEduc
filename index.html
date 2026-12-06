@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="holiday.css">
   <link rel="stylesheet" href="cubo.css">
   <link rel="stylesheet" href="cubo-aula.css">
-  <link rel="stylesheet" href="cubo-foto.css?v=checagem2">
+  <link rel="stylesheet" href="cubo-foto.css?v=manual3">
 </head>
 <body>
   <header><div class="bar"><a class="brand" href="./"><span class="sunmark" aria-hidden="true">☀</span> Beach Club</a><span class="subject">Férias da Júlia</span></div></header>
@@ -18,34 +18,35 @@
     <section class="explicacao" id="entrada">
       <h2 tabindex="-1" id="titulo-fotos">Mostre as seis faces</h2>
       <p>Antes de começar, segure o cubo com o <b>centro amarelo em cima</b> e o <b>verde na frente</b>. Entre uma foto e outra, vire o cubo inteiro nas mãos, sem girar nenhuma camada.</p>
-      <p>As imagens são lidas no seu aparelho. Você também pode pintar os quadradinhos à mão.</p>
+      <p>Cada foto preenche os quadradinhos da face na hora. Compare com seu cubo e corrija as cores que quiser. Dá para preencher a mesma grade sem foto.</p>
       <label id="esquema">Qual centro fica à direita do verde? <select id="direita-cor"><option value="R">Vermelho</option><option value="L">Laranja</option></select></label>
       <div id="faces" class="etapas" aria-label="Faces do cubo"></div>
       <div class="oficina">
         <section class="palco">
           <p class="eyebrow" id="face-numero"></p><h2 id="face-nome"></h2>
           <p id="face-dica"></p>
-          <div class="foto-acoes">
+          <div id="botoes-camera" class="foto-acoes">
             <label class="botao" for="camera">📷 Tirar foto</label><input type="file" accept="image/*" capture="environment" id="camera" class="sr">
             <label class="botao" for="arquivo">Escolher foto</label><input type="file" accept="image/*" id="arquivo" class="sr">
           </div>
           <div id="recorte" hidden>
             <p>Arraste a foto e ajuste o tamanho até a grade cobrir só os nove quadradinhos. Os pontos devem ficar no meio das cores.</p>
             <canvas id="foto" width="420" height="420" aria-label="Prévia da foto e grade de leitura"></canvas>
-            <div class="foto-acoes"><button id="girar-foto">↻ Virar foto</button><label>Zoom <input id="zoom" type="range" min=".45" max="4" step=".01" value="1"></label><button id="usar">Usar esta foto</button></div>
+            <div class="foto-acoes"><button id="girar-foto">↻ Virar foto</button><label>Zoom <input id="zoom" type="range" min=".45" max="4" step=".01" value="1"></label><button id="usar">Atualizar cores desta foto</button></div>
           </div>
         </section>
         <section class="painel">
           <h3>Confira as cores</h3><p>Escolha uma cor e toque no quadradinho para pintar. Um contorno pontilhado pede uma olhada com carinho.</p>
-          <div id="quadrados" class="quadrados"></div>
+          <div class="mapa-face"><span id="vizinho-topo" class="vizinho topo"></span><span id="vizinho-esquerda" class="vizinho esquerda"></span><div id="quadrados" class="quadrados"></div><span id="vizinho-direita" class="vizinho direita"></span><span id="vizinho-baixo" class="vizinho baixo"></span></div>
           <div id="paleta" class="paleta" aria-label="Cor para pintar"></div>
-          <div class="foto-acoes"><button id="proxima">Próxima face →</button><button id="girar-grade">↻ Girar só o desenho</button><button id="ler">Ler as seis fotos</button></div>
+          <div class="foto-acoes"><button id="proxima">Próxima face →</button><button id="girar-grade">↻ Girar só o desenho</button></div>
           <button id="verificar">✓ Verificar meu cubo</button>
           <p id="aviso-foto" role="status"></p>
           <div id="sugestao" hidden><p id="texto-sugestao"></p><div id="faces-sugestao"></div><div class="foto-acoes"><button id="aceitar-sugestao">O desenho confere ✓</button><button id="rejeitar-sugestao">Vou revisar</button></div></div>
           <button id="calcular" class="principal">Descobrir meus próximos giros</button>
         </section>
       </div>
+      <details><summary>Quero usar outro cubo</summary><p>Isso limpa as cores e as fotos deste cubo para você começar de novo.</p><button id="outro-cubo">Começar outro cubo</button></details>
     </section>
     <section id="guia-foto" hidden>
       <div class="placar"><b id="passo-foto"></b><progress id="progresso-foto" aria-label="Giros feitos"></progress></div>
@@ -62,6 +63,6 @@
     </section>
   </main>
   <script src="cubo-modelo.js"></script><script src="cubo-desenho.js"></script>
-  <script src="cubo-foto-modelo.js?v=checagem2"></script><script src="cubo-foto.js?v=checagem2"></script>
+  <script src="cubo-foto-modelo.js?v=manual3"></script><script src="cubo-foto.js?v=manual3"></script>
 </body>
 </html>

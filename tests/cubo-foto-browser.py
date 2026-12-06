@@ -13,9 +13,10 @@ with sync_playwright() as driver:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#verificar").click()
     assert "falta preencher" in page.locator("#aviso-foto").text_content()
-    fotos = page.evaluate("""() => {
+    dados = page.evaluate("""() => {
       const p = ["R", "U", "R'", "U'"].reduce(FotoCubo.aplicar, FotoCubo.resolvido);
-      return Object.fromEntries(Object.entries(FotoCubo.grades(p)).map(([id, grade]) => {
+      const grades = FotoCubo.grades(p);
+      const fotos = Object.fromEntries(Object.entries(grades).map(([id, grade]) => {
         const img = document.createElement("canvas");
         img.width = img.height = 420;
         const ctx = img.getContext("2d");
@@ -30,13 +31,26 @@ with sync_playwright() as driver:
         });
         return [id, img.toDataURL("image/png").split(",")[1]];
       }));
+      return {grades, fotos};
     }""")
-    for face in "FRBLUD":
+
+    def subir_foto(face):
         page.locator(f'[data-face="{face}"]').click()
         page.locator("#arquivo").set_input_files({
-            "name": f"{face}.png", "mimeType": "image/png", "buffer": b64decode(fotos[face])
+            "name": f"{face}.png", "mimeType": "image/png", "buffer": b64decode(dados["fotos"][face])
         })
-        page.locator("#usar").click()
+        page.locator('#recorte').wait_for(state="visible")
+
+    subir_foto("F")
+    assert page.locator('[data-casa="7"]').get_attribute("aria-label").endswith("verde")
+    page.locator('[data-cor="U"]').click()
+    page.locator('[data-casa="7"]').click()
+    for face in "RBLUD":
+        subir_foto(face)
+    page.locator('[data-face="F"]').click()
+    assert page.locator('[data-casa="7"]').get_attribute("aria-label").endswith("amarelo")
+    page.locator('[data-cor="F"]').click()
+    page.locator('[data-casa="7"]').click()
     page.locator("#verificar").click()
     assert "Tudo certo" in page.locator("#aviso-foto").text_content()
     page.locator('[data-face="F"]').click()
@@ -67,6 +81,16 @@ with sync_playwright() as driver:
     page.locator("#guia-foto summary").click()
     page.locator("#refazer").click()
     assert page.locator("#entrada").is_visible()
+    for face, grade in dados["grades"].items():
+        page.locator(f'[data-face="{face}"]').click()
+        for i, cor in enumerate(grade):
+            if i != 4:
+                page.locator(f'[data-cor="{cor}"]').click()
+                page.locator(f'[data-casa="{i}"]').click()
+    page.locator("#verificar").click()
+    assert "Tudo certo" in page.locator("#aviso-foto").text_content()
+    page.locator("#calcular").click()
+    assert "cantinhos brancos" in page.locator("#fase-nome").text_content()
     assert not errors, errors
     browser.close()
     print("Leitura das seis fotos simuladas, revisão, bloqueio e retomada validados.")
