@@ -34,7 +34,7 @@ with sync_playwright() as driver:
     page.emulate_media(media="print")
     assert page.locator("#folhas section:visible").count() == 7
     page.emulate_media(media="screen")
-    page.goto((root / "index.html").as_uri())
+    page.goto((root / "guia-cubo.html").as_uri())
     for width in (320, 768, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

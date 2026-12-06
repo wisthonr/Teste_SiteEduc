@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e1f3f1">
+  <title>Cubo mágico da Júlia · Beach Club</title>
+  <link rel="stylesheet" href="holiday.css">
+  <link rel="stylesheet" href="cubo.css">
+  <link rel="stylesheet" href="cubo-aula.css">
+</head>
+<body>
+  <header><div class="bar"><a class="brand" href="./"><span class="sunmark" aria-hidden="true">☀</span> Beach Club</a><span class="subject">Férias da Júlia</span></div></header>
+  <main>
+    <div class="cab"><div><p class="eyebrow">Oficina de férias</p><h1>Clube do cubo mágico</h1><p>Júlia, sua cruz branca já está pronta? Pegue seu cubo e venha montar o resto!</p></div><button id="print">Imprimir guia</button></div>
+    <nav class="rotas" aria-label="Trilhas"><a class="destaque" href="./">📷 Meu cubo por foto</a><a href="guia-cubo.html" aria-current="page">Guia da cruz branca</a><a href="treino-cubo.html">Cubo do jogo · missões guiadas</a></nav>
+    <div class="placar"><b id="stars"></b><progress id="progress" max="7" aria-label="Etapas conquistadas"></progress></div>
+    <nav id="etapas" class="etapas" aria-label="Etapas do cubo"></nav>
+    <section class="explicacao">
+      <p class="eyebrow" id="etiqueta"></p><h2 id="etapa"></h2><p id="objetivo"></p>
+      <button id="conquistar" class="sucesso"></button><p id="conquista" role="status"></p>
+    </section>
+    <section class="figuras"><h2 id="escolher">Qual figura parece com seu cubo?</h2><div id="casos"></div></section>
+    <div class="oficina">
+      <section class="palco"><p class="eyebrow">Experimente aqui</p><h2 id="caso"></h2><div id="cubo" role="img"></div><div class="vistas"><button id="vista">Espiar por baixo</button></div></section>
+      <section class="painel">
+        <p id="dica"></p><p class="eyebrow" id="contador"></p><h2 id="ordem" aria-live="polite"></h2>
+        <button id="play" class="principal"></button>
+        <div class="ajustes"><button id="repetir">↺ Repetir giro</button><label>Velocidade <select id="speed"><option value="1900">Devagar</option><option value="1150">Normal</option><option value="650">Rápida</option></select></label></div>
+        <details><summary>Como faço o giro?</summary><p>Imagine um relógio olhando bem de frente para a face que vai girar. Siga a seta roxa com uma só camada. O resto do cubo fica nas suas mãos. Quando a imagem mostrar outro lado, as palavras “frente”, “direita” e “esquerda” continuam valendo pela posição em que você começou.</p></details>
+      </section>
+    </div>
+    <div class="guias"><section><div id="segurar"></div><div><h3>Como segurar</h3><p>Amarelo para cima. Quando escolher a figura, mantenha o mesmo lado do seu cubo virado para você até terminar os giros.</p></div></section><section><div id="alvo"></div><div><h3>Depois dos giros</h3><p>Compare a peça ou o desenho que você praticou. Se ainda houver peças da etapa para arrumar, escolha outro caso.</p></div></section></div>
+    <div id="folhas"></div>
+  </main>
+  <script src="cubo-modelo.js?v=2"></script>
+  <script src="cubo-desenho.js?v=2"></script>
+  <script src="cubo-camadas.js?v=2"></script>
+  <script src="cubo-aula.js?v=2"></script>
+</body>
+</html>

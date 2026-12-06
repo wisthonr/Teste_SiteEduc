@@ -1,6 +1,7 @@
 .rotas,.etapas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .rotas a{padding:10px 14px;border:1px solid var(--line);background:white;border-radius:12px;color:var(--ink);font-weight:800;text-decoration:none}
 .rotas a[aria-current],.etapas button[aria-current="step"]{background:#d9f1eb;border-color:#447e78}
+.rotas a.destaque{background:#165e62;color:white}
 .etapas button{font-size:.9rem}
 .explicacao{padding:clamp(16px,3vw,28px);border-radius:20px;background:#fff4da;border:1px solid #eadaba}
 .explicacao p:not(.eyebrow){line-height:1.55;margin-top:8px}

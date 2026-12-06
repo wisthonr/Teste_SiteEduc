@@ -4,38 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#e1f3f1">
-  <title>Cubo mágico da Júlia · Beach Club</title>
+  <title>Meu cubo por foto · Beach Club</title>
   <link rel="stylesheet" href="holiday.css">
   <link rel="stylesheet" href="cubo.css">
   <link rel="stylesheet" href="cubo-aula.css">
+  <link rel="stylesheet" href="cubo-foto.css">
 </head>
 <body>
   <header><div class="bar"><a class="brand" href="./"><span class="sunmark" aria-hidden="true">☀</span> Beach Club</a><span class="subject">Férias da Júlia</span></div></header>
   <main>
-    <div class="cab"><div><p class="eyebrow">Oficina de férias</p><h1>Clube do cubo mágico</h1><p>Júlia, sua cruz branca já está pronta? Pegue seu cubo e venha montar o resto!</p></div><button id="print">Imprimir guia</button></div>
-    <nav class="rotas" aria-label="Trilhas"><a href="./" aria-current="page">Meu cubo · da cruz branca</a><a href="treino-cubo.html">Cubo do jogo · missões guiadas</a></nav>
-    <div class="placar"><b id="stars"></b><progress id="progress" max="7" aria-label="Etapas conquistadas"></progress></div>
-    <nav id="etapas" class="etapas" aria-label="Etapas do cubo"></nav>
-    <section class="explicacao">
-      <p class="eyebrow" id="etiqueta"></p><h2 id="etapa"></h2><p id="objetivo"></p>
-      <button id="conquistar" class="sucesso"></button><p id="conquista" role="status"></p>
+    <div class="cab"><div><p class="eyebrow">Oficina de férias</p><h1>Meu cubo por foto</h1><p>Júlia, mostre como o cubo está agora. Eu vou te guiar um giro por vez.</p></div></div>
+    <nav class="rotas" aria-label="Trilhas"><a href="./" aria-current="page">Meu cubo por foto</a><a href="guia-cubo.html">Guia da cruz branca</a><a href="treino-cubo.html">Missões do cubo virtual</a></nav>
+    <section class="explicacao" id="entrada">
+      <h2 tabindex="-1" id="titulo-fotos">Mostre as seis faces</h2>
+      <p>Antes de começar, segure o cubo com o <b>centro amarelo em cima</b> e o <b>verde na frente</b>. Entre uma foto e outra, vire o cubo inteiro nas mãos, sem girar nenhuma camada.</p>
+      <p>As imagens são lidas no seu aparelho. Você também pode pintar os quadradinhos à mão.</p>
+      <label id="esquema">Qual centro fica à direita do verde? <select id="direita-cor"><option value="R">Vermelho</option><option value="L">Laranja</option></select></label>
+      <div id="faces" class="etapas" aria-label="Faces do cubo"></div>
+      <div class="oficina">
+        <section class="palco">
+          <p class="eyebrow" id="face-numero"></p><h2 id="face-nome"></h2>
+          <p id="face-dica"></p>
+          <div class="foto-acoes">
+            <label class="botao" for="camera">📷 Tirar foto</label><input type="file" accept="image/*" capture="environment" id="camera" class="sr">
+            <label class="botao" for="arquivo">Escolher foto</label><input type="file" accept="image/*" id="arquivo" class="sr">
+          </div>
+          <div id="recorte" hidden>
+            <p>Arraste a foto e ajuste o tamanho até a grade cobrir só os nove quadradinhos. Os pontos devem ficar no meio das cores.</p>
+            <canvas id="foto" width="420" height="420" aria-label="Prévia da foto e grade de leitura"></canvas>
+            <div class="foto-acoes"><button id="girar-foto">↻ Virar foto</button><label>Zoom <input id="zoom" type="range" min=".45" max="4" step=".01" value="1"></label><button id="usar">Usar esta foto</button></div>
+          </div>
+        </section>
+        <section class="painel">
+          <h3>Confira as cores</h3><p>Escolha uma cor e toque no quadradinho para pintar. Um contorno pontilhado pede uma olhada com carinho.</p>
+          <div id="quadrados" class="quadrados"></div>
+          <div id="paleta" class="paleta" aria-label="Cor para pintar"></div>
+          <div class="foto-acoes"><button id="proxima">Próxima face →</button><button id="ler">Ler as seis fotos</button></div>
+          <button id="verificar">✓ Verificar meu cubo</button>
+          <p id="aviso-foto" role="status"></p>
+          <button id="calcular" class="principal">Descobrir meus próximos giros</button>
+        </section>
+      </div>
     </section>
-    <section class="figuras"><h2 id="escolher">Qual figura parece com seu cubo?</h2><div id="casos"></div></section>
-    <div class="oficina">
-      <section class="palco"><p class="eyebrow">Experimente aqui</p><h2 id="caso"></h2><div id="cubo" role="img"></div><div class="vistas"><button id="vista">Espiar por baixo</button></div></section>
-      <section class="painel">
-        <p id="dica"></p><p class="eyebrow" id="contador"></p><h2 id="ordem" aria-live="polite"></h2>
-        <button id="play" class="principal"></button>
-        <div class="ajustes"><button id="repetir">↺ Repetir giro</button><label>Velocidade <select id="speed"><option value="1900">Devagar</option><option value="1150">Normal</option><option value="650">Rápida</option></select></label></div>
-        <details><summary>Como faço o giro?</summary><p>Imagine um relógio olhando bem de frente para a face que vai girar. Siga a seta roxa com uma só camada. O resto do cubo fica nas suas mãos. Quando a imagem mostrar outro lado, as palavras “frente”, “direita” e “esquerda” continuam valendo pela posição em que você começou.</p></details>
-      </section>
-    </div>
-    <div class="guias"><section><div id="segurar"></div><div><h3>Como segurar</h3><p>Amarelo para cima. Quando escolher a figura, mantenha o mesmo lado do seu cubo virado para você até terminar os giros.</p></div></section><section><div id="alvo"></div><div><h3>Depois dos giros</h3><p>Compare a peça ou o desenho que você praticou. Se ainda houver peças da etapa para arrumar, escolha outro caso.</p></div></section></div>
-    <div id="folhas"></div>
+    <section id="guia-foto" hidden>
+      <div class="placar"><b id="passo-foto"></b><progress id="progresso-foto" aria-label="Giros feitos"></progress></div>
+      <div class="oficina">
+        <section class="palco"><p class="eyebrow" id="fase-numero"></p><h2 tabindex="-1" id="fase-nome"></h2><div id="cubo" role="img" aria-label="Seu cubo antes do giro"></div></section>
+        <section class="painel">
+          <h2 id="giro-foto" aria-live="polite"></h2>
+          <p id="dica-foto"></p>
+          <button id="ver-giro" class="principal">▶ Mostrar o giro</button>
+          <div class="foto-acoes"><button id="anterior">← Voltar um passo</button><button id="feito" class="sucesso">Já fiz este giro ✓</button></div>
+          <details><summary>Meu cubo ficou diferente</summary><p>Se fez um giro diferente, fotografe as faces do jeito que ficaram. O guia calcula de novo a partir dali.</p><button id="refazer">Fotografar o cubo de novo</button></details>
+        </section>
+      </div>
+    </section>
   </main>
-  <script src="cubo-modelo.js?v=2"></script>
-  <script src="cubo-desenho.js?v=2"></script>
-  <script src="cubo-camadas.js?v=2"></script>
-  <script src="cubo-aula.js?v=2"></script>
+  <script src="cubo-modelo.js"></script><script src="cubo-desenho.js"></script>
+  <script src="cubo-foto-modelo.js"></script><script src="cubo-foto.js"></script>
 </body>
 </html>
