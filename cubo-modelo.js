@@ -42,7 +42,7 @@ const Cubo = (() => {
     const volta=missoes.slice(m).flatMap(x=>x.passos).reverse().map(inverso);
     return volta.concat(missoes[m].passos.slice(0,k)).reduce(girar,pronto());
   }
-  const nomes={F:"a frente",R:"a direita",U:"o teto"};
+  const nomes={F:"a frente",R:"a direita",U:"o teto",L:"a esquerda",B:"a face de trás",D:"a base"};
   const instrucao=t=>"Gire "+nomes[t[0]]+" "+(t.length===1?"como o relógio":"ao contrário do relógio");
   return {pronto,girar,rotate,estado,movimento,inverso,cores,missoes,instrucao};
 })();

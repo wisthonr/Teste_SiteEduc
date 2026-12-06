@@ -1,5 +1,5 @@
 function desenho(pecas, token, fracao=0, vista="normal", maos=false){
-  const yaw=vista==="verso"?2.6:-0.58, pitch=vista==="base"?-.66:.52;
+  const yaw=vista==="verso"?2.6:vista==="esquerda"?.58:-0.58, pitch=vista==="base"?-.66:.52;
   function camera(v){return Cubo.rotate(Cubo.rotate(v,1,yaw),0,pitch);}
   function ponto(v){const [x,y]=camera(v);return [160+x*39,120-y*39];}
   const polys=[];

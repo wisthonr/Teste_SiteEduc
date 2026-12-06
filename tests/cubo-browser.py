@@ -6,7 +6,8 @@ with sync_playwright() as driver:
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
+    root = Path(__file__).resolve().parents[1]
+    page.goto((root / "treino-cubo.html").as_uri())
     for width in (360, 768, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -30,6 +31,29 @@ with sync_playwright() as driver:
     assert "1 de 7" in page.locator("#stars").text_content()
     page.locator("#play").click()
     assert "Missão 2" in page.locator("#numero").text_content()
+    page.emulate_media(media="print")
+    assert page.locator("#folhas section:visible").count() == 7
+    page.emulate_media(media="screen")
+    page.goto((root / "index.html").as_uri())
+    for width in (320, 768, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#conquistar").click()
+    assert page.locator("#etapa").text_content() == "Encaixe os cantinhos brancos"
+    page.locator('[data-caso="1"]').click()
+    page.locator("#speed").select_option("650")
+    page.locator("#play").click()
+    page.wait_for_timeout(150)
+    page.locator("#play").click()
+    assert "Continuar" in page.locator("#play").text_content()
+    page.locator("#play").click()
+    page.wait_for_function("document.querySelector('#contador').textContent.startsWith('Giro 2')")
+    page.reload()
+    assert "Giro 2" in page.locator("#contador").text_content()
+    page.locator("#repetir").click()
+    page.wait_for_function("document.querySelector('#contador').textContent.startsWith('Giro 2')")
+    page.locator('[data-etapa="6"]').click()
+    assert page.locator("[data-caso]").count() == 11
     page.emulate_media(media="print")
     assert page.locator("#folhas section:visible").count() == 7
     assert not errors, errors

@@ -1,0 +1,29 @@
+.rotas,.etapas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.rotas a{padding:10px 14px;border:1px solid var(--line);background:white;border-radius:12px;color:var(--ink);font-weight:800;text-decoration:none}
+.rotas a[aria-current],.etapas button[aria-current="step"]{background:#d9f1eb;border-color:#447e78}
+.etapas button{font-size:.9rem}
+.explicacao{padding:clamp(16px,3vw,28px);border-radius:20px;background:#fff4da;border:1px solid #eadaba}
+.explicacao p:not(.eyebrow){line-height:1.55;margin-top:8px}
+.sucesso{margin-top:14px;background:#165e62;color:white}
+#conquista{color:#286763;font-weight:800}
+.figuras{margin:20px 0 16px}
+.figuras h2{margin-bottom:10px}
+#casos{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+#casos button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 6px}
+#casos svg{width:100%;max-width:150px}
+.rede{display:grid;grid-template:repeat(5,12px)/repeat(5,12px);gap:3px;margin:3px auto}
+.tira{display:grid;grid-auto-flow:column;gap:3px}
+.tira i{border:1px solid #516777;border-radius:2px}
+.tira.norte{grid-area:1/2/2/5;border-top:2px solid var(--centro)}
+.tira.sul{grid-area:5/2/6/5;border-bottom:2px solid var(--centro)}
+.tira.oeste{grid-area:2/1/5/2;grid-auto-flow:row;border-left:2px solid var(--centro)}
+.tira.leste{grid-area:2/5/5/6;grid-auto-flow:row;border-right:2px solid var(--centro)}
+.tira.teto{grid-area:2/2/5/5;grid:auto-flow / repeat(3,1fr)}
+#folhas{display:none}
+@media print{
+  #folhas{display:block}
+  #folhas section{break-after:auto;margin-bottom:12mm}
+  #folhas article{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center;border-bottom:1px solid #bccbd0;padding:10px 0;break-inside:avoid}
+  #folhas h2{break-after:avoid}
+  #folhas svg{width:100px}
+}
