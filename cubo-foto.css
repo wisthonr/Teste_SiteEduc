@@ -18,6 +18,11 @@
 .paleta button[aria-pressed=true]{background:var(--cor);outline:2px solid #192d41;outline-offset:2px}
 #aviso-foto{border-radius:9px;font-weight:750}
 #aviso-foto:not(:empty){padding:9px;background:#fff4da}
+#sugestao{background:#edf8f5;border-radius:12px;padding:12px;margin-top:8px}
+#faces-sugestao{display:flex;gap:10px;flex-wrap:wrap}
+.mini-face{display:grid;grid-template-columns:repeat(3,19px);grid-auto-rows:19px;gap:2px;background:#25394b;width:max-content;padding:3px;border-radius:6px;margin:4px 0}
+.mini-face span{border-radius:2px}
+.mini-face .ajuste{outline:2px dashed #40266c;outline-offset:-3px}
 #guia-foto .sucesso{margin-top:0}
 @media(max-width:680px){#entrada{padding:12px}#entrada .palco,#entrada .painel{padding:13px}.foto-acoes button,.botao{padding-inline:8px}}
 

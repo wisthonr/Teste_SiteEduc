@@ -17,6 +17,7 @@ let salvo={};
 try { salvo=JSON.parse(localStorage.getItem(chave))||{}; } catch {}
 let grades=salvo.grades||{}, amostras=salvo.amostras||{}, face=faces.includes(salvo.face)?salvo.face:"F";
 let escolha="U", duvidas=salvo.duvidas||{}, roteiro=salvo.roteiro||null, passo=salvo.passo||0;
+let sugestao=null;
 let trocado=Boolean(salvo.trocado);
 const corReal=id=>trocado&&id==="R"?"L":trocado&&id==="L"?"R":id;
 const nome=id=>nomes[corReal(id)];
@@ -27,10 +28,10 @@ function salvar(){
   try { localStorage.setItem(chave,JSON.stringify({grades,amostras,duvidas,face,trocado,roteiro,passo})); } catch {}
 }
 function aviso(t){el("aviso-foto").textContent=t;}
+function limparSugestao(){sugestao=null;el("sugestao").hidden=true;}
 const posicoes=["alto à esquerda","alto no meio","alto à direita","meio à esquerda","centro","meio à direita","base à esquerda","base no meio","base à direita"];
 function mostrarFaces(){
   el("faces").innerHTML=faces.map(id=>'<button data-face="'+id+'" aria-pressed="'+(face===id)+'">'+(amostras[id]?"📷 ":grade(id).every(Boolean)?"✓ ":"")+nome(id)+'</button>').join("");
-  el("direita-cor").disabled=Object.keys(amostras).length>0||Object.values(grades).some(g=>g.some((x,i)=>i!==4&&x));
 }
 function mostrarGrade(){
   el("quadrados").innerHTML=grade(face).map((id,i)=>'<button data-casa="'+i+'" '+(i===4?"disabled ":"")+
@@ -41,15 +42,22 @@ function mostrarFace(){
   mostrarFaces();
   el("face-numero").textContent="Foto "+(faces.indexOf(face)+1)+" de 6";
   el("face-nome").textContent="Centro "+nome(face);
-  el("face-dica").textContent=face==="U"?"Olhe para a face amarela. A beirada azul precisa ficar no alto da foto.":
-    face==="D"?"Olhe para a face branca. A beirada verde precisa ficar no alto da foto.":
-    "Olhe para o centro "+nome(face)+". A beirada do lado do centro amarelo precisa ficar no alto da foto.";
+  el("face-dica").textContent=face==="U"?"Olhe de frente para o centro amarelo. Incline o cubo até o lado com centro azul ficar para cima na foto.":
+    face==="D"?"Olhe de frente para o centro branco. Incline o cubo até o lado com centro verde ficar para cima na foto.":
+    "Olhe de frente para o centro "+nome(face)+", com o lado do centro amarelo para cima. Use os centros para se orientar.";
   mostrarGrade();
 }
 function abrirFace(id){face=id; leitura++; imagem=null; el("recorte").hidden=true; mostrarFace(); salvar();}
 el("faces").onclick=e=>{const b=e.target.closest("[data-face]");if(b){abrirFace(b.dataset.face);el("faces").querySelector("[aria-pressed=true]").focus();}};
 el("proxima").onclick=()=>abrirFace(faces[(faces.indexOf(face)+1)%6]);
-el("direita-cor").onchange=()=>{trocado=el("direita-cor").value==="L";mostrarFace();salvar();};
+el("direita-cor").onchange=()=>{
+  const trocar=id=>id==="R"?"L":id==="L"?"R":id;
+  const remapear=(obj,fn=x=>x)=>Object.fromEntries(Object.entries(obj).map(([id,val])=>[trocar(id),fn(val)]));
+  grades=remapear(grades,g=>g.map(trocar));
+  amostras=remapear(amostras);duvidas=remapear(duvidas);escolha=trocar(escolha);
+  trocado=el("direita-cor").value==="L";
+  limparSugestao();abrirFace(trocar(face));aviso("Lados atualizados. Confira os desenhos com seu cubo.");
+};
 el("paleta").onclick=e=>{
   const b=e.target.closest("[data-cor]");
   if(b){escolha=b.dataset.cor;mostrarGrade();el("paleta").querySelector("[aria-pressed=true]").focus();}
@@ -60,7 +68,7 @@ el("quadrados").onclick=e=>{
   const i=Number(b.dataset.casa);
   grade(face)[i]=escolha;
   duvidas[face]=duvidas[face]?.filter(j=>j!==i)||[];
-  aviso("");mostrarGrade();mostrarFaces();salvar();
+  limparSugestao();aviso("");mostrarGrade();mostrarFaces();salvar();
   el("quadrados").querySelector('[data-casa="'+i+'"]').focus();
 };
 const tela=el("foto"), ctx=tela.getContext("2d",{willReadFrequently:true});
@@ -100,6 +108,7 @@ tela.onpointermove=e=>{
 };
 tela.onlostpointercapture=()=>{arraste=null;};
 el("usar").onclick=()=>{
+  limparSugestao();
   pintarFoto(false);
   amostras[face]=pontos.map(([x,y])=>{
     const dados=ctx.getImageData(x-6,y-6,13,13).data;
@@ -118,6 +127,7 @@ function lab(rgb){
 }
 function lerFotos(){
   if(!faces.every(id=>amostras[id])){aviso("Mostre as seis faces antes de ler as cores.");return;}
+  limparSugestao();
   const centros=faces.map(id=>[id,lab(amostras[id][4])]);
   for(const id of faces){
     duvidas[id]=[];
@@ -133,11 +143,68 @@ function lerFotos(){
   aviso("Compare os quadradinhos com seu cubo, face por face. Depois toque em Verificar meu cubo.");
 }
 el("ler").onclick=lerFotos;
+function girarDados(id){
+  if(amostras[id])amostras[id]=f.girarGrade(amostras[id]);
+  if(duvidas[id])duvidas[id]=f.girarGrade(Array.from({length:9},(_,i)=>duvidas[id].includes(i)))
+    .flatMap((marcado,i)=>marcado?[i]:[]);
+}
+el("girar-grade").onclick=()=>{
+  limparSugestao();
+  grades[face]=f.girarGrade(grade(face));girarDados(face);
+  mostrarGrade();salvar();
+  aviso("Só o desenho foi girado. Confira se ficou igual à face do seu cubo.");
+};
+function mostrarSugestao(candidato, texto, ids){
+  sugestao=candidato;
+  el("texto-sugestao").textContent=texto;
+  el("faces-sugestao").innerHTML=ids.map(id=>'<div><b>Centro '+nome(id)+'</b><div class="mini-face" role="img" aria-label="'+
+    candidato.faces[id].map(nome).join(", ")+'">'+candidato.faces[id].map((c,i)=>'<span'+
+      (candidato.f===id&&candidato.i===i?' class="ajuste"':'')+' style="background:'+tinta(c)+'"></span>').join("")+'</div></div>').join("");
+  el("sugestao").hidden=false;
+}
+el("aceitar-sugestao").onclick=()=>{
+  if(!sugestao)return;
+  const {faces:revisadas,giros,f:ajustada,i}=sugestao;
+  grades=revisadas;
+  if(giros)for(const [id,n] of Object.entries(giros))for(let k=0;k<n;k++)girarDados(id);
+  if(ajustada)duvidas[ajustada]=duvidas[ajustada]?.filter(j=>j!==i)||[];
+  limparSugestao();mostrarFace();salvar();
+  aviso("Tudo certo! Agora você pode descobrir os próximos giros.");
+};
+el("rejeitar-sugestao").onclick=()=>{limparSugestao();aviso("Compare os desenhos com o cubo. Você pode corrigir as cores ou girar só o desenho.");};
 function conferir(){
+  limparSugestao();
   const falta=faces.find(id=>!grade(id).every(Boolean));
   if(falta){abrirFace(falta);aviso("Ainda falta preencher a face de centro "+nome(falta)+".");return null;}
   try {return f.validar(grades);}
-  catch(e){aviso(e.message+" Se as fotos estiverem certas, peça a um adulto para conferir como o cubo foi montado.");return null;}
+  catch {
+    const cor=f.corPossivel(grades);
+    if(cor){
+      abrirFace(cor.f);
+      duvidas[cor.f]=[...new Set([...(duvidas[cor.f]||[]),cor.i])];mostrarGrade();salvar();
+      aviso("Confira o quadradinho marcado.");
+      mostrarSugestao(cor,"Na face de centro "+nome(cor.f)+", o quadradinho "+posicoes[cor.i]+
+        " foi lido como "+nome(cor.antes)+". Ele é "+nome(cor.depois)+" no seu cubo?",[cor.f]);
+      return null;
+    }
+    const total=f.contagens(grades);
+    const contagem=faces.filter(id=>total[id]!==9).map(id=>nome(id)+" "+total[id]+"/9");
+    if(contagem.length){
+      aviso("Confira estas cores nas fotos. Cada cor aparece 9 vezes: "+contagem.join(", ")+".");
+      return null;
+    }
+    const rotacoes=f.rotaPossivel(grades);
+    if(rotacoes.length===1){
+      const [ajuste]=rotacoes, ids=faces.filter(id=>ajuste.giros[id]);
+      aviso("Confira se estes desenhos estão na posição certa.");
+      mostrarSugestao(ajuste,"Girar só o desenho destas faces dá uma combinação possível. Compare com o cubo na posição indicada para cada foto.",ids);
+    }else{
+      aviso(rotacoes.length>1?
+        "As fotos encaixam em mais de uma posição. Confira qual centro vizinho fica no alto de cada desenho e use “Girar só o desenho” se precisar.":
+        "As seis faces ainda não encaixam do jeito que foram lidas. Confira o lado do centro amarelo nas quatro fotos laterais e compare as cores dos cantinhos.");
+    }
+    return null;
+  }
 }
 el("verificar").onclick=()=>{
   if(conferir())aviso("Tudo certo! Essa posição pode acontecer num cubo 3×3 montado corretamente.");
@@ -190,6 +257,7 @@ el("anterior").onclick=()=>{passo--;mostrarGiro();salvar();};
 el("refazer").onclick=()=>{
   cancelAnimationFrame(quadro);
   roteiro=null;passo=0;grades={};amostras={};duvidas={};
+  limparSugestao();
   el("guia-foto").hidden=true;el("entrada").hidden=false;aviso("");
   abrirFace("F");el("titulo-fotos").focus();
 };

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="holiday.css">
   <link rel="stylesheet" href="cubo.css">
   <link rel="stylesheet" href="cubo-aula.css">
-  <link rel="stylesheet" href="cubo-foto.css">
+  <link rel="stylesheet" href="cubo-foto.css?v=checagem2">
 </head>
 <body>
   <header><div class="bar"><a class="brand" href="./"><span class="sunmark" aria-hidden="true">☀</span> Beach Club</a><span class="subject">Férias da Júlia</span></div></header>
@@ -39,9 +39,10 @@
           <h3>Confira as cores</h3><p>Escolha uma cor e toque no quadradinho para pintar. Um contorno pontilhado pede uma olhada com carinho.</p>
           <div id="quadrados" class="quadrados"></div>
           <div id="paleta" class="paleta" aria-label="Cor para pintar"></div>
-          <div class="foto-acoes"><button id="proxima">Próxima face →</button><button id="ler">Ler as seis fotos</button></div>
+          <div class="foto-acoes"><button id="proxima">Próxima face →</button><button id="girar-grade">↻ Girar só o desenho</button><button id="ler">Ler as seis fotos</button></div>
           <button id="verificar">✓ Verificar meu cubo</button>
           <p id="aviso-foto" role="status"></p>
+          <div id="sugestao" hidden><p id="texto-sugestao"></p><div id="faces-sugestao"></div><div class="foto-acoes"><button id="aceitar-sugestao">O desenho confere ✓</button><button id="rejeitar-sugestao">Vou revisar</button></div></div>
           <button id="calcular" class="principal">Descobrir meus próximos giros</button>
         </section>
       </div>
@@ -61,6 +62,6 @@
     </section>
   </main>
   <script src="cubo-modelo.js"></script><script src="cubo-desenho.js"></script>
-  <script src="cubo-foto-modelo.js"></script><script src="cubo-foto.js"></script>
+  <script src="cubo-foto-modelo.js?v=checagem2"></script><script src="cubo-foto.js?v=checagem2"></script>
 </body>
 </html>

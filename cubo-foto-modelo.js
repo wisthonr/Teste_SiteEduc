@@ -63,6 +63,55 @@ const FotoCubo = (() => {
     if(paridades[0]!==paridades[1])throw new Error("Duas peças parecem trocadas. Confira as cores das fotos antes de continuar.");
     return p;
   }
+  const ordemRotacao=[6,3,0,7,4,1,8,5,2];
+  const girarGrade=g=>ordemRotacao.map(i=>g[i]);
+  function contagens(g){
+    const total=Object.fromEntries([...paleta].map(f=>[f,0]));
+    for(const f of paleta)for(const cor of g[f]||[])if(cor in total)total[cor]++;
+    return total;
+  }
+  function rotaPossivel(g){
+    if(Object.values(contagens(g)).some(n=>n!==9))return [];
+    const variantes=[...paleta].map(f=>{
+      const op=[], vistos=new Set();
+      for(let n=0, face=g[f];n<4;n++,face=girarGrade(face)){
+        const k=face.join("");
+        if(!vistos.has(k)){op.push({face,n});vistos.add(k);}
+      }
+      return op;
+    });
+    const candidatos=[];
+    function procurar(i,faces,giros){
+      if(candidatos.length>1)return;
+      if(i===paleta.length){
+        try { validar(faces); candidatos.push({faces:{...faces},giros:{...giros}}); } catch {}
+        return;
+      }
+      const f=paleta[i];
+      for(const {face,n} of variantes[i]){
+        faces[f]=face;giros[f]=n;procurar(i+1,faces,giros);
+      }
+    }
+    procurar(0,{},{});
+    return candidatos;
+  }
+  function corPossivel(g){
+    const total=contagens(g);
+    const sobra=[...paleta].find(c=>total[c]===10), falta=[...paleta].find(c=>total[c]===8);
+    if(!sobra||!falta||[...paleta].some(c=>c!==sobra&&c!==falta&&total[c]!==9))return null;
+    let candidato=null;
+    for(const f of paleta){
+      for(const [i,cor] of g[f].entries()){
+        if(cor!==sobra||i===4)continue;
+        const face=g[f].slice();face[i]=falta;
+        const revisado={...g,[f]:face};
+        try { validar(revisado); } catch { continue; }
+        if(candidato)return null;
+        candidato={f,i,antes:sobra,depois:falta,faces:revisado};
+      }
+    }
+    return candidato;
+  }
   const turn=Object.fromEntries([...paleta].flatMap(f=>[f,f+"'"]).map(t=>[t,c.girar(pronto,t).map(x=>indice.get(chave(x)))]));
   const aplicar=(p,t)=>p.map(i=>turn[t][i]);
   const adesivos=p=>p.map((j,i)=>({...pronto[j],cor:centros[i]}));
@@ -139,6 +188,6 @@ const FotoCubo = (() => {
       return giros.map(t=>({etapa,t}));
     });
   }
-  return {validar,plano,grades,aplicar,adesivos,resolvido,paleta};
+  return {validar,plano,grades,aplicar,adesivos,resolvido,paleta,girarGrade,contagens,rotaPossivel,corPossivel};
 })();
 if(typeof module==="object")module.exports=FotoCubo;

@@ -34,3 +34,23 @@ test("Preserva uma cruz branca pronta e avança direto à etapa necessária",()=
   assert.equal(f.plano(p)[0].etapa,1);
   assert.deepEqual(f.plano(f.resolvido),[]);
 });
+test("Recupera um cubo legal quando duas fotos vieram giradas",()=>{
+  const p="R U B L D F U R B' L U".split(" ").reduce(f.aplicar,f.resolvido);
+  const g=f.grades(p);
+  const fotos={...g,U:f.girarGrade(g.U),F:f.girarGrade(f.girarGrade(g.F))};
+  assert.throws(()=>f.validar(fotos));
+  const opcoes=f.rotaPossivel(fotos);
+  assert.equal(opcoes.length,1);
+  assert.deepEqual(opcoes[0].faces,g);
+  assert.deepEqual(f.validar(opcoes[0].faces),p);
+});
+test("Localiza um quadradinho de cor errada sem alterar a leitura original",()=>{
+  const g=f.grades(["R","U","R'","U'"].reduce(f.aplicar,f.resolvido));
+  const fotos={...g,F:g.F.slice()};
+  fotos.F[7]="U";
+  const ajuste=f.corPossivel(fotos);
+  assert.equal(ajuste.f,"F");
+  assert.equal(ajuste.i,7);
+  assert.equal(fotos.F[7],"U");
+  assert.deepEqual(ajuste.faces,g);
+});
