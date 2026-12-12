@@ -40,6 +40,7 @@ with sync_playwright() as driver:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#conquistar").click()
     assert page.locator("#etapa").text_content() == "Encaixe os cantinhos brancos"
+    assert "nove quadradinhos de baixo" in page.locator("#meta-etapa").text_content()
     page.locator('[data-caso="1"]').click()
     page.locator("#speed").select_option("650")
     page.locator("#play").click()
@@ -56,6 +57,9 @@ with sync_playwright() as driver:
     assert page.locator("[data-caso]").count() == 11
     page.emulate_media(media="print")
     assert page.locator("#folhas section:visible").count() == 7
+    assert page.locator("#folhas .meta-etapa:visible").count() == 7
+    objetivo = page.locator("#folhas section").nth(1).locator(".meta-etapa").text_content()
+    assert "nove quadradinhos de baixo" in objetivo and "Nos quatro lados" in objetivo
     assert not errors, errors
     browser.close()
     print("Interface, progresso, controles, pratica e modo de impressao validados.")

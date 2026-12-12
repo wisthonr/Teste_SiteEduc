@@ -5,6 +5,7 @@
 .etapas button{font-size:.9rem}
 .explicacao{padding:clamp(16px,3vw,28px);border-radius:20px;background:#fff4da;border:1px solid #eadaba}
 .explicacao p:not(.eyebrow){line-height:1.55;margin-top:8px}
+.meta-etapa{background:#e4f5ed;border-left:4px solid #427e70;border-radius:6px;padding:8px 12px;margin:8px 0;break-inside:avoid}
 .sucesso{margin-top:14px;background:#165e62;color:white}
 #conquista{color:#286763;font-weight:800}
 .figuras{margin:20px 0 16px}
@@ -27,4 +28,5 @@
   #folhas article{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center;border-bottom:1px solid #bccbd0;padding:10px 0;break-inside:avoid}
   #folhas h2{break-after:avoid}
   #folhas svg{width:100px}
+  .feito-impressao{margin-top:8px;font-weight:700}
 }

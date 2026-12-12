@@ -7,7 +7,7 @@
   <title>Cubo mágico da Júlia · Beach Club</title>
   <link rel="stylesheet" href="holiday.css">
   <link rel="stylesheet" href="cubo.css">
-  <link rel="stylesheet" href="cubo-aula.css">
+  <link rel="stylesheet" href="cubo-aula.css?v=metas">
 </head>
 <body>
   <header><div class="bar"><a class="brand" href="./"><span class="sunmark" aria-hidden="true">☀</span> Beach Club</a><span class="subject">Férias da Júlia</span></div></header>
@@ -17,7 +17,7 @@
     <div class="placar"><b id="stars"></b><progress id="progress" max="7" aria-label="Etapas conquistadas"></progress></div>
     <nav id="etapas" class="etapas" aria-label="Etapas do cubo"></nav>
     <section class="explicacao">
-      <p class="eyebrow" id="etiqueta"></p><h2 id="etapa"></h2><p id="objetivo"></p>
+      <p class="eyebrow" id="etiqueta"></p><h2 id="etapa"></h2><p class="meta-etapa"><strong>Como vou saber que consegui?</strong> <span id="meta-etapa"></span></p><p id="objetivo"></p>
       <button id="conquistar" class="sucesso"></button><p id="conquista" role="status"></p>
     </section>
     <section class="figuras"><h2 id="escolher">Qual figura parece com seu cubo?</h2><div id="casos"></div></section>
@@ -35,7 +35,7 @@
   </main>
   <script src="cubo-modelo.js?v=2"></script>
   <script src="cubo-desenho.js?v=2"></script>
-  <script src="cubo-camadas.js?v=2"></script>
-  <script src="cubo-aula.js?v=2"></script>
+  <script src="cubo-camadas.js?v=metas"></script>
+  <script src="cubo-aula.js?v=metas"></script>
 </body>
 </html>

@@ -53,6 +53,7 @@ function mostrar(){
   const m=Camadas[etapa], e=atual();
   el("etiqueta").textContent="Etapa "+(etapa+1)+" de "+Camadas.length;
   el("etapa").textContent=m.titulo;
+  el("meta-etapa").textContent=m.meta||m.checagem;
   el("objetivo").textContent=m.dica;
   el("conquistar").textContent=m.checagem+(estrelas.has(etapa)?" ★":"");
   el("stars").textContent="★ "+estrelas.size+" de "+Camadas.length+" estrelas";
@@ -130,7 +131,8 @@ el("conquistar").onclick=()=>{
   }
 };
 el("print").onclick=()=>window.print();
-el("folhas").innerHTML=Camadas.map((m,i)=>'<section><h2>☆ '+(i+1)+'. '+m.titulo+'</h2><p>'+m.dica+'</p>'+
+el("folhas").innerHTML=Camadas.map((m,i)=>'<section><h2>☆ '+(i+1)+'. '+m.titulo+'</h2><p class="meta-etapa"><strong>Como vou saber que consegui?</strong> '+(m.meta||m.checagem)+'</p><p>'+m.dica+'</p>'+
   m.casos.map(e=>'<article><div>'+miniatura(m,e)+'</div><div><h3>'+e.titulo+'</h3><p>'+e.dica+'</p><p>'+
-    e.passos.map((t,k)=>(k+1)+'. '+Cubo.instrucao(t)).join(' · ')+'</p></div></article>').join("")+'</section>').join("");
+    e.passos.map((t,k)=>(k+1)+'. '+Cubo.instrucao(t)).join(' · ')+'</p></div></article>').join("")+
+  '<p class="feito-impressao">□ Consegui!</p></section>').join("");
 mostrar();
